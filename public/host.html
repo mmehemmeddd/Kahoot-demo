@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Aparıcı Ekranı | Video Viktorina</title>
+    <title>Kitab Klubu Təqdimatı | Aparıcı Ekranı</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,21 +24,28 @@
     <main id="lobbyView" class="host-shell">
       <section class="host-header">
         <div class="join-banner">
-          <div>
-            <div class="brand-pill">🎬 Video Viktorina • Canlı Lobi</div>
-            <div class="pin-label">Otağa qoşulmaq üçün PIN kod:</div>
-            <div
-              id="pinCode"
-              class="pin-code"
-              title="PIN kodunu kopyalamaq üçün klikləyin"
-            >
-              --- ---
-            </div>
-            <div class="join-url-row">
-              <span id="joinUrlText" class="join-url-pill">Link hazırlanır...</span>
-              <button id="copyLinkBtn" class="copy-btn" type="button">
-                Linki kopyala
-              </button>
+          <div class="host-brand-row">
+            <img
+              src="/images/kitab-klubu-logo.jpg"
+              alt="Qarabağ Universiteti Kitab Klubu loqosu"
+              class="club-logo-img club-logo-lg"
+            />
+            <div>
+              <div class="brand-pill">📚 Kitab klubu təqdimatı • Video Viktorina</div>
+              <div class="pin-label">Otağa qoşulmaq üçün PIN kod:</div>
+              <div
+                id="pinCode"
+                class="pin-code"
+                title="PIN kodunu kopyalamaq üçün klikləyin"
+              >
+                --- ---
+              </div>
+              <div class="join-url-row">
+                <span id="joinUrlText" class="join-url-pill">Link hazırlanır...</span>
+                <button id="copyLinkBtn" class="copy-btn" type="button">
+                  Linki kopyala
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -82,6 +89,7 @@
       <footer class="host-footer">
         <div class="footer-hint">
           💡 Ad kartının üzərindəki <strong>×</strong> düyməsi ilə istəmədiyiniz oyunçunu çıxara bilərsiniz.
+          <span class="author-credit inline">• by Mahammad Mammadov</span>
         </div>
 
         <button
@@ -97,11 +105,15 @@
 
     <!-- 2. GERİ SAYIM (3-2-1) -->
     <section id="countdownView" class="countdown-screen hidden" aria-live="polite">
+      <div class="countdown-club-pill">
+        <img src="/images/kitab-klubu-logo.jpg" alt="Kitab Klubu" class="club-logo-img club-logo-sm" />
+        <span>📚 Kitab klubu təqdimatı</span>
+      </div>
       <div class="countdown-label">🎬 Viktorina başlayır! Hazır olun...</div>
       <div class="countdown-circle">
         <div id="countdownNumber" class="countdown-number">3</div>
       </div>
-      <div class="connection-pill">Cəmi 10 video sual • Sürətə görə 500–1000 xal!</div>
+      <div class="connection-pill">Cəmi 10 video sual • Sürətə görə 500–1000 xal • by Mahammad Mammadov</div>
     </section>
 
     <!-- 3. SUAL + VİDEO / BAR CHART + 15 SANİYƏLİK TAYMER + 4 CAVAB VARİANTI -->
@@ -323,7 +335,7 @@
 
         <div id="podiumStage" class="podium-stage hidden"></div>
 
-        <div>
+        <div style="text-align: center">
           <div id="podiumSummaryStrip" class="podium-2d-strip"></div>
           <div class="podium-actions">
             <button id="replayMusicBtn" class="btn-kahoot btn-glass" type="button" style="padding: 14px 22px">
@@ -333,6 +345,7 @@
               🔄 Lobiyə Qayıt
             </button>
           </div>
+          <div class="author-credit podium-credit">📚 Kitab klubu təqdimatı • by Mahammad Mammadov</div>
         </div>
       </div>
     </section>

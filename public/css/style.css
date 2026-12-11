@@ -2198,3 +2198,99 @@ body {
     transform: translate3d(var(--sway3, 14px), -86vh, 0) scale(0.85);
   }
 }
+
+
+/* ========================
+   KİTAB KLUBU LOQO VƏ İMZA (BY MAHAMMAD MAMMADOV)
+   ======================== */
+.host-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.club-logo-img {
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ffffff;
+  border: 3px solid #d8b4fe;
+  box-shadow: 0 8px 22px rgba(31, 9, 84, 0.25);
+  flex-shrink: 0;
+}
+
+.club-logo-lg {
+  width: 96px;
+  height: 96px;
+}
+
+.club-logo-sm {
+  width: 34px;
+  height: 34px;
+  border-width: 2px;
+}
+
+.club-logo-player {
+  width: 84px;
+  height: 84px;
+  display: block;
+  margin: 0 auto 12px;
+  border: 3px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+.countdown-club-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 8px 18px 8px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 1rem;
+  backdrop-filter: blur(8px);
+}
+
+.author-credit {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.author-credit.inline {
+  margin-left: 6px;
+  color: #fde047;
+}
+
+.author-credit.podium-credit {
+  text-align: center;
+  margin-top: 10px;
+  background: rgba(15, 5, 42, 0.62);
+  padding: 6px 16px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.player-credit-footer {
+  margin-top: 16px;
+  margin-bottom: 62px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .host-brand-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .club-logo-lg {
+    width: 72px;
+    height: 72px;
+  }
+}
