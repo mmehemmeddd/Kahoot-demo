@@ -1,102 +1,62 @@
 [
   {
     "id": 1,
-    "question": "Videoda gördüyünüz məşhur tarixi abidə hansı şəhərdə yerləşir?",
+    "question": "Videodakı səhnədə Harri Potterə uyğun gələn sehrli çubuğun özəyində nə var?",
     "videoUrl": "/videos/1.mp4",
     "videoDuration": 10,
     "timeLimit": 15,
     "points": 1000,
-    "options": ["Bakı", "Şəki", "Gəncə", "Naxçıvan"],
-    "correctIndex": 0
+    "options": [
+      "Təkbuynuz tükü",
+      "Feniks (Simurq) lələyi",
+      "Əjdaha ürək teli",
+      "Kentaavr yalı"
+    ],
+    "correctIndex": 1
   },
   {
     "id": 2,
-    "question": "Bu kimyəvi təcrübədə əsasən hansı qaz ayrılır?",
+    "question": "Videodakı məşhur səhnə hansı klassik əsərin ekranlaşdırmasındandır?",
     "videoUrl": "/videos/2.mp4",
     "videoDuration": 10,
     "timeLimit": 15,
     "points": 1000,
-    "options": ["Oksigen", "Hidrogen", "Azot", "Karbon qazı"],
-    "correctIndex": 1
+    "options": [
+      "Ceyn Eyr — Şarlotta Bronte",
+      "Uğultulu təpələr — Emili Bronte",
+      "Qürur və Qərəz — Ceyn Ostin",
+      "Ağıl və Hissiyyat — Ceyn Ostin"
+    ],
+    "correctIndex": 2
   },
   {
     "id": 3,
-    "question": "Videodakı səhnə hansı klassik elmi-fantastik filmdəndir?",
+    "question": "Videodakı kütlənin qışqırdığı bu «İki dəqiqəlik nifrət» səhnəsi hansı əsərdəndir?",
     "videoUrl": "/videos/3.mp4",
     "videoDuration": 10,
     "timeLimit": 15,
     "points": 1000,
-    "options": ["Inception", "Interstellar", "The Matrix", "Avatar"],
-    "correctIndex": 1
+    "options": [
+      "Cəsur Yeni Dünya — Oldos Haksli",
+      "451° Farenheyt — Rey Bredberi",
+      "Biz — Yevgeni Zamyatin",
+      "1984 — Corc Oruell"
+    ],
+    "correctIndex": 3
   },
   {
     "id": 4,
-    "question": "Təqdim olunan musiqi parçasında aparıcı milli alət hansıdır?",
+    "question": "Videodakı klassik Bakı küçəsi səhnəsi hansı məşhur əsərin motivləri əsasında çəkilib?",
     "videoUrl": "/videos/4.mp4",
     "videoDuration": 10,
     "timeLimit": 15,
     "points": 1000,
-    "options": ["Tar", "Kamança", "Balaban", "Qarmon"],
-    "correctIndex": 2
-  },
-  {
-    "id": 5,
-    "question": "Videodakı futbol qolu hansı Dünya Çempionatında vurulub?",
-    "videoUrl": "/videos/5.mp4",
-    "videoDuration": 10,
-    "timeLimit": 15,
-    "points": 1000,
-    "options": ["2014 Braziliya", "2018 Rusiya", "2022 Qətər", "2010 CAR"],
-    "correctIndex": 2
-  },
-  {
-    "id": 6,
-    "question": "Göstərilən fizika təcrübəsində müşahidə olunan hadisə necə adlanır?",
-    "videoUrl": "/videos/6.mp4",
-    "videoDuration": 10,
-    "timeLimit": 15,
-    "points": 1000,
-    "options": ["Rezonans", "Diffuziya", "Refraksiya", "İnersiya"],
+    "options": [
+      "O olmasın, bu olsun — Üzeyir Hacıbəyli",
+      "Arşın mal alan — Üzeyir Hacıbəyli",
+      "Əli və Nino — Qurban Səid",
+      "Ölülər — Cəlil Məmmədquluzadə"
+    ],
     "correctIndex": 0
-  },
-  {
-    "id": 7,
-    "question": "Videodakı heyvan növü əsasən hansı qitədə yaşayır?",
-    "videoUrl": "/videos/7.mp4",
-    "videoDuration": 10,
-    "timeLimit": 15,
-    "points": 1000,
-    "options": ["Cənubi Amerika", "Avstraliya", "Afrika", "Asiya"],
-    "correctIndex": 1
-  },
-  {
-    "id": 8,
-    "question": "Bu animasiya fraqmenti hansı studiyaya məxsusdur?",
-    "videoUrl": "/videos/8.mp4",
-    "videoDuration": 10,
-    "timeLimit": 15,
-    "points": 1000,
-    "options": ["Pixar", "DreamWorks", "Studio Ghibli", "Illumination"],
-    "correctIndex": 0
-  },
-  {
-    "id": 9,
-    "question": "Videoda göstərilən proqramlaşdırma alqoritmi hansı prinsip üzrə işləyir?",
-    "videoUrl": "/videos/9.mp4",
-    "videoDuration": 10,
-    "timeLimit": 15,
-    "points": 1000,
-    "options": ["Bubble Sort", "Quick Sort", "Binary Search", "Merge Sort"],
-    "correctIndex": 1
-  },
-  {
-    "id": 10,
-    "question": "Final videosundakı kosmik aparat hansı planetə eniş edib?",
-    "videoUrl": "/videos/10.mp4",
-    "videoDuration": 10,
-    "timeLimit": 15,
-    "points": 1000,
-    "options": ["Venera", "Mars", "Yupiter", "Saturn"],
-    "correctIndex": 1
   }
 ]
