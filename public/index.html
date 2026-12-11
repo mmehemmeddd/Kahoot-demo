@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="az">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <title>Oyuna Qoşul | Video Viktorina</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@600;700;800&family=Rubik:wght@600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="bg-shapes" aria-hidden="true">
+      <div class="shape shape-circle"></div>
+      <div class="shape shape-diamond"></div>
+      <div class="shape shape-square"></div>
+      <div class="shape shape-ring"></div>
+    </div>
+
+    <div id="reconnectBanner" class="reconnect-banner hidden" role="status">
+      🔄 Bağlantı bərpa olunur...
+    </div>
+
+    <!-- 1. QOŞULMA VƏ GÖZLƏMƏ -->
+    <main id="lobbyShell" class="player-shell">
+      <header class="player-logo">
+        <div class="player-logo-badge">🎬 Canlı Video Viktorina</div>
+        <h1>Qoşul və Yarış!</h1>
+      </header>
+
+      <section id="joinCard" class="join-card">
+        <form id="joinForm" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="pinInput">
+              <span>Otaq PIN kodu</span>
+              <span id="pinAutofillTag" class="pin-autofill-tag hidden">QR ilə doldu ✓</span>
+            </label>
+            <input
+              id="pinInput"
+              class="kahoot-input pin-input"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="off"
+              placeholder="000000"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="nameInput">
+              <span>Oyunçu adınız</span>
+            </label>
+            <input
+              id="nameInput"
+              class="kahoot-input"
+              type="text"
+              maxlength="20"
+              autocomplete="nickname"
+              placeholder="Məsələn: Əli"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Avatarını seç</span>
+            </div>
+            <div id="avatarGrid" class="avatar-grid" role="radiogroup" aria-label="Avatar seçimi">
+              <button type="button" class="avatar-option selected" data-avatar="robot" aria-checked="true">
+                <span class="avatar-emoji">🤖</span>
+                <span class="avatar-name">Robot</span>
+              </button>
+              <button type="button" class="avatar-option" data-avatar="astronaut" aria-checked="false">
+                <span class="avatar-emoji">👨‍🚀</span>
+                <span class="avatar-name">Astronavt</span>
+              </button>
+              <button type="button" class="avatar-option" data-avatar="cat" aria-checked="false">
+                <span class="avatar-emoji">🐱</span>
+                <span class="avatar-name">Pişik</span>
+              </button>
+              <button type="button" class="avatar-option" data-avatar="dragon" aria-checked="false">
+                <span class="avatar-emoji">🐉</span>
+                <span class="avatar-name">Əjdaha</span>
+              </button>
+              <button type="button" class="avatar-option" data-avatar="ninja" aria-checked="false">
+                <span class="avatar-emoji">🥷</span>
+                <span class="avatar-name">Ninja</span>
+              </button>
+              <button type="button" class="avatar-option" data-avatar="fox" aria-checked="false">
+                <span class="avatar-emoji">🦊</span>
+                <span class="avatar-name">Tülkü</span>
+              </button>
+              <button type="button" class="avatar-option" data-avatar="alien" aria-checked="false">
+                <span class="avatar-emoji">👾</span>
+                <span class="avatar-name">Yadplanetli</span>
+              </button>
+              <button type="button" class="avatar-option" data-avatar="unicorn" aria-checked="false">
+                <span class="avatar-emoji">🦄</span>
+                <span class="avatar-name">Təkbuynuz</span>
+              </button>
+            </div>
+          </div>
+
+          <button id="joinBtn" class="btn-kahoot btn-dark join-submit-btn" type="submit">
+            Qoşul
+          </button>
+
+          <div id="formError" class="form-error hidden" role="alert"></div>
+        </form>
+      </section>
+
+      <section id="waitingCard" class="waiting-card hidden" aria-live="polite">
+        <div id="waitingPlayerPill" class="waiting-player-pill">
+          <span id="waitingPlayerIcon">⚡</span>
+          <span id="waitingPlayerName">Oyunçu</span>
+        </div>
+
+        <h2 id="waitingTitle" class="waiting-title">Ekrana bax, oyun başlayır!</h2>
+        <p id="waitingSubtitle" class="waiting-subtitle">
+          Lobiyə uğurla qoşuldun. Böyük ekranda digər oyunçularla birlikdə öz adını görə bilərsən.
+        </p>
+
+        <div class="bouncing-dots" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <div>
+          <span id="roomMetaChip" class="room-meta-chip">Otaq PIN: ------</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- 2. GERİ SAYIM (3-2-1) -->
+    <section id="playerCountdownView" class="countdown-screen hidden" aria-live="polite">
+      <div class="countdown-label">Hazır ol! Oyun başlayır...</div>
+      <div class="countdown-circle">
+        <div id="playerCountdownNumber" class="countdown-number">3</div>
+      </div>
+    </section>
+
+    <!-- 3. TAM EKRAN 4 KAHOOT DÜYMƏSİ -->
+    <section id="playerAnswerView" class="player-controller-screen hidden" aria-label="Cavab düymələri">
+      <button class="pad-btn pad-red" type="button" data-choice="0" aria-label="A - Qırmızı Üçbucaq">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12,3 22,20 2,20" />
+        </svg>
+      </button>
+
+      <button class="pad-btn pad-blue" type="button" data-choice="1" aria-label="B - Göy Romb">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12,2 22,12 12,22 2,12" />
+        </svg>
+      </button>
+
+      <button class="pad-btn pad-yellow" type="button" data-choice="2" aria-label="C - Sarı Dairə">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+        </svg>
+      </button>
+
+      <button class="pad-btn pad-green" type="button" data-choice="3" aria-label="D - Yaşıl Kvadrat">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- 4. KİLİDLƏNMİŞ GÖZLƏMƏ EKRANI -->
+    <section id="playerLockedView" class="player-shell hidden" aria-live="polite">
+      <div class="waiting-card">
+        <div class="bouncing-dots" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <h2 class="waiting-title">Cavabın qəbul edildi! Digərləri gözlənilir...</h2>
+        <p class="waiting-subtitle">
+          Bütün oyunçular cavab verdikdə və ya vaxt bitdikdə nəticə görünəcək.
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. SUAL NƏTİCƏSİ (YAŞIL / QIRMIZI TAM EKRAN) -->
+    <section id="playerResultView" class="player-result-screen is-correct hidden" aria-live="polite">
+      <div class="player-result-card">
+        <div id="resultEmoji" class="result-badge-big">✅</div>
+        <h2 id="resultTitle" class="waiting-title">Doğru! +850 xal</h2>
+        <div id="streakBadge" class="streak-badge hidden">🔥 2x Streak! +100 bonus</div>
+        <p id="resultSubtitle" class="waiting-subtitle">Böyük ekrana bax...</p>
+        <div id="resultRankPill" class="rank-pill">🏅 Cari yerin: #1 / 1</div>
+        <div>
+          <span id="resultScoreChip" class="score-chip">Ümumi xal: 0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. LİDERLƏR CƏDVƏLİ GÖZLƏMƏ EKRANI -->
+    <section id="playerLeaderboardView" class="player-shell hidden" aria-live="polite">
+      <div class="waiting-card">
+        <div class="result-badge-big">🏆</div>
+        <h2 class="waiting-title">Liderlər Cədvəli</h2>
+        <p class="waiting-subtitle">
+          Top 5 oyunçu böyük ekranda göstərilir. Növbəti sual az sonra başlayır!
+        </p>
+        <div id="leaderboardRankPill" class="rank-pill">Cari yerin: #1</div>
+      </div>
+    </section>
+
+    <!-- 7. FİNAL PODİUMU EKRANI -->
+    <section id="playerFinalView" class="player-shell hidden" aria-live="polite">
+      <div class="waiting-card">
+        <div id="finalMedalEmoji" class="result-badge-big">🏆</div>
+        <h2 id="finalRankTitle" class="waiting-title">Oyun bitdi!</h2>
+        <p class="waiting-subtitle">Final podiumuna böyük ekranda baxa bilərsən.</p>
+        <div id="finalScoreChip" class="score-chip">Ümumi xal: 0</div>
+      </div>
+    </section>
+
+    <!-- CANLI EMOJİ REAKSİYA PANELİ -->
+    <div id="reactionBar" class="reaction-bar hidden" aria-label="Canlı emoji reaksiyaları">
+      <button class="reaction-btn" type="button" data-emoji="🔥" aria-label="Alov">🔥</button>
+      <button class="reaction-btn" type="button" data-emoji="😱" aria-label="Heyrət">😱</button>
+      <button class="reaction-btn" type="button" data-emoji="😂" aria-label="Gülüş">😂</button>
+      <button class="reaction-btn" type="button" data-emoji="👏" aria-label="Alqış">👏</button>
+      <button class="reaction-btn" type="button" data-emoji="❤️" aria-label="Ürək">❤️</button>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/sound.js"></script>
+    <script src="/js/player.js"></script>
+  </body>
+</html>

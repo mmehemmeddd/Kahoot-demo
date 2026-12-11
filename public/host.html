@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="az">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aparıcı Ekranı | Video Viktorina</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@600;700;800&family=Rubik:wght@600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <canvas id="host3dCanvas" class="host-3d-canvas" aria-hidden="true"></canvas>
+    <div id="reactionLayer" class="reaction-float-layer" aria-hidden="true"></div>
+
+    <button id="soundToggleBtn" class="sound-toggle-btn" type="button" title="Səsi aç / bağla">
+      🔊 Səs Açıq
+    </button>
+
+    <!-- 1. LOBİ GÖRÜNÜŞÜ -->
+    <main id="lobbyView" class="host-shell">
+      <section class="host-header">
+        <div class="join-banner">
+          <div>
+            <div class="brand-pill">🎬 Video Viktorina • Canlı Lobi</div>
+            <div class="pin-label">Otağa qoşulmaq üçün PIN kod:</div>
+            <div
+              id="pinCode"
+              class="pin-code"
+              title="PIN kodunu kopyalamaq üçün klikləyin"
+            >
+              --- ---
+            </div>
+            <div class="join-url-row">
+              <span id="joinUrlText" class="join-url-pill">Link hazırlanır...</span>
+              <button id="copyLinkBtn" class="copy-btn" type="button">
+                Linki kopyala
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="qr-card">
+          <div id="qrFrame" class="qr-frame" aria-label="Qoşulma QR kodu">
+            <span>QR yüklənir...</span>
+          </div>
+          <div class="qr-caption">📱 Telefonla skan et və qoşul</div>
+        </div>
+      </section>
+
+      <section class="lobby-toolbar">
+        <div class="player-counter-badge">
+          <span>👥 Oyunçu sayı:</span>
+          <span id="playerCount" class="counter-number">0</span>
+        </div>
+
+        <div class="connection-pill">
+          <span id="connectionDot" class="status-dot"></span>
+          <span id="connectionText">Serverə qoşulur...</span>
+        </div>
+      </section>
+
+      <section class="players-stage host-lobby-3d-stage" aria-live="polite">
+        <div id="emptyLobby" class="empty-lobby">
+          <div class="empty-spinner" aria-hidden="true"></div>
+          <h2>Oyunçuların qoşulması gözlənilir...</h2>
+          <p>
+            Oyunçular telefon kamerası ilə sağdakı QR kodu skan edə və ya brauzerdə
+            yuxarıdakı 6 rəqəmli PIN kodu daxil edə bilərlər.
+          </p>
+        </div>
+
+        <div id="playersGrid" class="players-roster-bar hidden"></div>
+        <div id="lobby3dSpacer" class="lobby-3d-spacer hidden">
+          <span class="lobby-3d-caption">✨ Qoşulan oyunçuların 3D avatarları üzən platformalarda canlı görünür</span>
+        </div>
+      </section>
+
+      <footer class="host-footer">
+        <div class="footer-hint">
+          💡 Ad kartının üzərindəki <strong>×</strong> düyməsi ilə istəmədiyiniz oyunçunu çıxara bilərsiniz.
+        </div>
+
+        <button
+          id="startGameBtn"
+          class="btn-kahoot btn-green start-game-btn"
+          type="button"
+          disabled
+        >
+          ▶ Oyunu Başlat
+        </button>
+      </footer>
+    </main>
+
+    <!-- 2. GERİ SAYIM (3-2-1) -->
+    <section id="countdownView" class="countdown-screen hidden" aria-live="polite">
+      <div class="countdown-label">🎬 Viktorina başlayır! Hazır olun...</div>
+      <div class="countdown-circle">
+        <div id="countdownNumber" class="countdown-number">3</div>
+      </div>
+      <div class="connection-pill">Cəmi 10 video sual • Sürətə görə 500–1000 xal!</div>
+    </section>
+
+    <!-- 3. SUAL + VİDEO / BAR CHART + 15 SANİYƏLİK TAYMER + 4 CAVAB VARİANTI -->
+    <section id="questionView" class="host-game-shell hidden">
+      <header class="game-topbar">
+        <div class="topbar-left">
+          <span id="questionProgressPill" class="question-pill">Sual 1 / 10</span>
+          <span id="gamePinPill" class="pin-mini-pill">PIN: ------</span>
+          <span id="revealStatusPill" class="reveal-status-pill hidden">Vaxt bitdi!</span>
+        </div>
+
+        <button
+          id="nextQuestionBtn"
+          class="btn-kahoot btn-green next-question-btn hidden"
+          type="button"
+        >
+          Növbəti ➔
+        </button>
+      </header>
+
+      <!-- Video sahəsi (sual aktiv olanda) -->
+      <div id="videoStage" class="video-stage">
+        <video
+          id="questionVideo"
+          class="video-player hidden"
+          playsinline
+          preload="auto"
+        ></video>
+        <button id="unmuteBtn" class="unmute-btn hidden" type="button">
+          🔊 Səsi aç
+        </button>
+
+        <div id="videoPlaceholder" class="video-placeholder hidden">
+          <div class="placeholder-shimmer"></div>
+          <div class="placeholder-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div id="placeholderTitle" class="placeholder-title">
+            🎬 Video Placeholder (1.mp4)
+          </div>
+          <div id="placeholderTimerText" class="placeholder-sub">
+            10 saniyəlik video animasiyası • 10s qaldı
+          </div>
+        </div>
+
+        <div class="video-progress-track">
+          <div id="videoProgressFill" class="video-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Sütunlu qrafik (sual bitəndə görünür) -->
+      <div id="barChartPanel" class="bar-chart-panel hidden" aria-label="Cavab statistikası">
+        <div class="bar-chart-grid">
+          <div class="bar-col" data-bar="0">
+            <div id="barValue0" class="bar-value">0</div>
+            <div class="bar-track">
+              <div id="barFill0" class="bar-fill bar-red"></div>
+            </div>
+            <div class="bar-footer bar-red">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="12,3 22,20 2,20" />
+              </svg>
+              <span>A</span>
+            </div>
+          </div>
+
+          <div class="bar-col" data-bar="1">
+            <div id="barValue1" class="bar-value">0</div>
+            <div class="bar-track">
+              <div id="barFill1" class="bar-fill bar-blue"></div>
+            </div>
+            <div class="bar-footer bar-blue">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="12,2 22,12 12,22 2,12" />
+              </svg>
+              <span>B</span>
+            </div>
+          </div>
+
+          <div class="bar-col" data-bar="2">
+            <div id="barValue2" class="bar-value">0</div>
+            <div class="bar-track">
+              <div id="barFill2" class="bar-fill bar-yellow"></div>
+            </div>
+            <div class="bar-footer bar-yellow">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+              </svg>
+              <span>C</span>
+            </div>
+          </div>
+
+          <div class="bar-col" data-bar="3">
+            <div id="barValue3" class="bar-value">0</div>
+            <div class="bar-track">
+              <div id="barFill3" class="bar-fill bar-green"></div>
+            </div>
+            <div class="bar-footer bar-green">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+              </svg>
+              <span>D</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question-hud">
+        <div class="circular-timer" aria-label="Qalan vaxt">
+          <svg viewBox="0 0 104 104">
+            <circle class="timer-track" cx="52" cy="52" r="44"></circle>
+            <circle
+              id="timerProgressCircle"
+              class="timer-progress"
+              cx="52"
+              cy="52"
+              r="44"
+            ></circle>
+          </svg>
+          <span id="timerValue" class="timer-value">15</span>
+        </div>
+
+        <div class="question-card">
+          <h2 id="questionText" class="question-text">Sual yüklənir...</h2>
+        </div>
+
+        <div class="answered-box">
+          <div id="answeredCount" class="answered-number">0 / 0</div>
+          <div class="answered-label">Cavab verən</div>
+        </div>
+      </div>
+
+      <div id="optionsGrid" class="options-grid">
+        <div class="option-card opt-red" data-index="0">
+          <div class="option-shape-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="12,3 22,20 2,20" />
+            </svg>
+          </div>
+          <div class="option-body">
+            <span class="option-letter">A:</span>
+            <span id="optionText0">Variant A</span>
+          </div>
+          <span id="optionCount0" class="option-count-badge hidden">0</span>
+        </div>
+
+        <div class="option-card opt-blue" data-index="1">
+          <div class="option-shape-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="12,2 22,12 12,22 2,12" />
+            </svg>
+          </div>
+          <div class="option-body">
+            <span class="option-letter">B:</span>
+            <span id="optionText1">Variant B</span>
+          </div>
+          <span id="optionCount1" class="option-count-badge hidden">0</span>
+        </div>
+
+        <div class="option-card opt-yellow" data-index="2">
+          <div class="option-shape-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+            </svg>
+          </div>
+          <div class="option-body">
+            <span class="option-letter">C:</span>
+            <span id="optionText2">Variant C</span>
+          </div>
+          <span id="optionCount2" class="option-count-badge hidden">0</span>
+        </div>
+
+        <div class="option-card opt-green" data-index="3">
+          <div class="option-shape-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+            </svg>
+          </div>
+          <div class="option-body">
+            <span class="option-letter">D:</span>
+            <span id="optionText3">Variant D</span>
+          </div>
+          <span id="optionCount3" class="option-count-badge hidden">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LİDERLƏR CƏDVƏLİ (TOP 5) -->
+    <section id="leaderboardView" class="leaderboard-stage hidden" aria-live="polite">
+      <div class="leaderboard-header">
+        <div class="leaderboard-title-wrap">
+          <div class="brand-pill" id="leaderboardStepPill">Sual 1 / 10 sonrası</div>
+          <h2>🏆 Liderlər Cədvəli (Top 5)</h2>
+        </div>
+
+        <button
+          id="leaderboardNextBtn"
+          class="btn-kahoot btn-green next-question-btn"
+          type="button"
+        >
+          Növbəti Sual ➔
+        </button>
+      </div>
+
+      <div id="top5List" class="top5-list"></div>
+    </section>
+
+    <!-- 5. FİNAL PODİUMU + 3D KUBOKLAR + KONFETİ -->
+    <section id="finalView" class="hidden" aria-live="polite">
+      <canvas id="confettiCanvas" class="confetti-canvas hidden"></canvas>
+
+      <div id="podiumOverlay3D" class="podium-3d-overlay">
+        <div class="podium-header-box">
+          <div class="brand-pill" style="margin-bottom: 6px">🎉 10 Sual Tamamlandı!</div>
+          <h2 style="font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 900">
+            🏆 3D Final Podiumu
+          </h2>
+        </div>
+
+        <div id="podiumStage" class="podium-stage hidden"></div>
+
+        <div>
+          <div id="podiumSummaryStrip" class="podium-2d-strip"></div>
+          <div class="podium-actions">
+            <button id="replayMusicBtn" class="btn-kahoot btn-glass" type="button" style="padding: 14px 22px">
+              🔊 Qələbə Musiqisini Çal
+            </button>
+            <button id="backToLobbyBtn" class="btn-kahoot btn-green start-game-btn" type="button">
+              🔄 Lobiyə Qayıt
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/sound.js"></script>
+    <script type="module" src="/js/host3d.js"></script>
+    <script type="module" src="/js/host.js"></script>
+  </body>
+</html>

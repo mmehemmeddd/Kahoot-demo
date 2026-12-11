@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "question": "Videoda gördüyünüz məşhur tarixi abidə hansı şəhərdə yerləşir?",
+    "videoUrl": "/videos/1.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": ["Bakı", "Şəki", "Gəncə", "Naxçıvan"],
+    "correctIndex": 0
+  },
+  {
+    "id": 2,
+    "question": "Bu kimyəvi təcrübədə əsasən hansı qaz ayrılır?",
+    "videoUrl": "/videos/2.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": ["Oksigen", "Hidrogen", "Azot", "Karbon qazı"],
+    "correctIndex": 1
+  },
+  {
+    "id": 3,
+    "question": "Videodakı səhnə hansı klassik elmi-fantastik filmdəndir?",
+    "videoUrl": "/videos/3.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": ["Inception", "Interstellar", "The Matrix", "Avatar"],
+    "correctIndex": 1
+  },
+  {
+    "id": 4,
+    "question": "Təqdim olunan musiqi parçasında aparıcı milli alət hansıdır?",
+    "videoUrl": "/videos/4.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": ["Tar", "Kamança", "Balaban", "Qarmon"],
+    "correctIndex": 2
+  },
+  {
+    "id": 5,
+    "question": "Videodakı futbol qolu hansı Dünya Çempionatında vurulub?",
+    "videoUrl": "/videos/5.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": ["2014 Braziliya", "2018 Rusiya", "2022 Qətər", "2010 CAR"],
+    "correctIndex": 2
+  },
+  {
+    "id": 6,
+    "question": "Göstərilən fizika təcrübəsində müşahidə olunan hadisə necə adlanır?",
+    "videoUrl": "/videos/6.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": ["Rezonans", "Diffuziya", "Refraksiya", "İnersiya"],
+    "correctIndex": 0
+  },
+  {
+    "id": 7,
+    "question": "Videodakı heyvan növü əsasən hansı qitədə yaşayır?",
+    "videoUrl": "/videos/7.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": ["Cənubi Amerika", "Avstraliya", "Afrika", "Asiya"],
+    "correctIndex": 1
+  },
+  {
+    "id": 8,
+    "question": "Bu animasiya fraqmenti hansı studiyaya məxsusdur?",
+    "videoUrl": "/videos/8.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": ["Pixar", "DreamWorks", "Studio Ghibli", "Illumination"],
+    "correctIndex": 0
+  },
+  {
+    "id": 9,
+    "question": "Videoda göstərilən proqramlaşdırma alqoritmi hansı prinsip üzrə işləyir?",
+    "videoUrl": "/videos/9.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": ["Bubble Sort", "Quick Sort", "Binary Search", "Merge Sort"],
+    "correctIndex": 1
+  },
+  {
+    "id": 10,
+    "question": "Final videosundakı kosmik aparat hansı planetə eniş edib?",
+    "videoUrl": "/videos/10.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": ["Venera", "Mars", "Yupiter", "Saturn"],
+    "correctIndex": 1
+  }
+]

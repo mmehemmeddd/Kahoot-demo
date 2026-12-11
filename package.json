@@ -1,0 +1,16 @@
+{
+  "name": "video-kahoot-quiz",
+  "version": "1.0.0",
+  "description": "Kahoot stilində real-time video viktorina tətbiqi (Mərhələ 1: Lobi və Qoşulma sistemi)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1",
+    "three": "^0.187.0"
+  }
+}
