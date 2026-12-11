@@ -16,8 +16,23 @@
   },
   {
     "id": 2,
-    "question": "Videodakı məşhur səhnə hansı klassik əsərin ekranlaşdırmasındandır?",
+    "question": "Videodakı məşhur ad günü səhnəsi J.R.R. Tolkinin hansı əsərindəndir?",
     "videoUrl": "/videos/2.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": [
+      "Hobbit",
+      "Üzüklərin Hökmü: Üzük Qardaşlığı",
+      "Üzüklərin Hökmü: İki Qala",
+      "Silmarillion"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": 3,
+    "question": "Videodakı səhnə hansı klassik əsərin ekranlaşdırmasındandır?",
+    "videoUrl": "/videos/3.mp4",
     "videoDuration": 10,
     "timeLimit": 15,
     "points": 1000,
@@ -30,9 +45,9 @@
     "correctIndex": 2
   },
   {
-    "id": 3,
+    "id": 4,
     "question": "Videodakı kütlənin qışqırdığı bu «İki dəqiqəlik nifrət» səhnəsi hansı əsərdəndir?",
-    "videoUrl": "/videos/3.mp4",
+    "videoUrl": "/videos/4.mp4",
     "videoDuration": 10,
     "timeLimit": 15,
     "points": 1000,
@@ -45,9 +60,9 @@
     "correctIndex": 3
   },
   {
-    "id": 4,
+    "id": 5,
     "question": "Videodakı klassik Bakı küçəsi səhnəsi hansı məşhur əsərin motivləri əsasında çəkilib?",
-    "videoUrl": "/videos/4.mp4",
+    "videoUrl": "/videos/5.mp4",
     "videoDuration": 10,
     "timeLimit": 15,
     "points": 1000,
@@ -58,5 +73,50 @@
       "Ölülər — Cəlil Məmmədquluzadə"
     ],
     "correctIndex": 0
+  },
+  {
+    "id": 6,
+    "question": "Videoda parça satan arşınmalçı qiyafəsinə girən əsas qəhrəmanın əsl adı nədir?",
+    "videoUrl": "/videos/6.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": [
+      "Sərvər",
+      "Süleyman",
+      "Əsgər",
+      "Vəli"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": 7,
+    "question": "Videodakı bu məşhur səhnə hansı Azərbaycan romanının ekranlaşdırmasındandır?",
+    "videoUrl": "/videos/7.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": [
+      "Axırıncı aşırım — Fərman Kərimzadə",
+      "Dəli Kür — İsmayıl Şıxlı",
+      "Qatır Məmməd — Zeynal Xəlil",
+      "Şamo — Süleyman Rəhimov"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": 8,
+    "question": "Videoda pəncərə önündə dayanmış qəhrəman Fyodor Dostoyevskinin hansı əsərindəndir?",
+    "videoUrl": "/videos/8.mp4",
+    "videoDuration": 10,
+    "timeLimit": 15,
+    "points": 1000,
+    "options": [
+      "İdiot (Knyaz Mışkin)",
+      "Karamazov qardaşları (İvan)",
+      "Alçaldılmış və təhqir edilmişlər",
+      "Cinayət və Cəza (Rodion Raskolnikov)"
+    ],
+    "correctIndex": 3
   }
 ]
