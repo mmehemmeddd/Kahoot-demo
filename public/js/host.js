@@ -70,6 +70,8 @@
   let videoStallTimeout = null;
   let activeVideoLoadToken = 0;
   let activeVideoEl = null;
+  let prefetchAbortController = null;
+  let warmedVideoUrl = "";
   let currentQuestionTotalTime = 15;
   let confettiRaf = null;
   const renderedPlayerIds = new Set();
@@ -336,6 +338,38 @@
     } catch (_) {}
   }
 
+  function cancelWarmVideoCache() {
+    if (prefetchAbortController) {
+      try {
+        prefetchAbortController.abort();
+      } catch (_) {}
+      prefetchAbortController = null;
+    }
+  }
+
+  // DOM-a ikinci <video> əlavə etmədən yalnız növbəti sualın videosunu brauzer keşində hazırla
+  function warmVideoCache(nextUrl) {
+    if (typeof nextUrl !== "string" || !nextUrl.trim()) return;
+    const cleanUrl = nextUrl.trim();
+    if (warmedVideoUrl === cleanUrl) return;
+
+    cancelWarmVideoCache();
+    warmedVideoUrl = cleanUrl;
+    prefetchAbortController = typeof AbortController !== "undefined" ? new AbortController() : null;
+
+    fetch(cleanUrl, {
+      signal: prefetchAbortController ? prefetchAbortController.signal : undefined,
+      cache: "force-cache",
+    })
+      .then((res) => {
+        if (res.ok && res.body) {
+          return res.arrayBuffer();
+        }
+        return null;
+      })
+      .catch(() => {});
+  }
+
   function cleanupActiveVideo() {
     activeVideoLoadToken += 1;
     clearTimeout(videoStallTimeout);
@@ -356,6 +390,8 @@
   function stopMediaPlayback() {
     clearInterval(placeholderInterval);
     placeholderInterval = null;
+    cancelWarmVideoCache();
+    warmedVideoUrl = "";
     cleanupActiveVideo();
     videoPlaceholderEl.classList.add("hidden");
     videoProgressFillEl.style.width = "0%";
@@ -389,7 +425,7 @@
     }, 150);
   }
 
-  function startRealVideo(videoUrl, questionIndex, durationSec = 10) {
+  function startRealVideo(videoUrl, questionIndex, durationSec = 10, nextVideoUrl = null) {
     clearInterval(placeholderInterval);
     placeholderInterval = null;
 
@@ -398,6 +434,7 @@
     const loadToken = ++activeVideoLoadToken;
     let retriedOnce = false;
     let playTriggered = false;
+    let warmedNext = false;
 
     videoPlaceholderEl.classList.add("hidden");
     unmuteBtn.classList.add("hidden");
@@ -458,6 +495,10 @@
       clearTimeout(videoStallTimeout);
       setVideoLoading(false);
       hideVideoError();
+      if (!warmedNext && nextVideoUrl) {
+        warmedNext = true;
+        warmVideoCache(nextVideoUrl);
+      }
     };
 
     videoEl.onwaiting = () => {
@@ -498,10 +539,11 @@
 
     videoStallTimeout = setTimeout(() => {
       if (loadToken !== activeVideoLoadToken || activeVideoEl !== videoEl) return;
-      if (videoEl.readyState < 2) {
+      // Yalnız heç bir məlumat gəlməyibsə (readyState === 0) və ya mənbə yoxdursa xəta göstər
+      if (videoEl.readyState === 0 || videoEl.networkState === 3) {
         showVideoError(videoUrl, "Video yüklənməsi vaxt aşımına düşdü");
       }
-    }, 9000);
+    }, 14000);
 
     videoEl.src = videoUrl;
     videoEl.load();
@@ -674,10 +716,18 @@
 
     if (data.hasVideo) {
       QuizSound?.stopBackgroundMusic();
-      startRealVideo(data.videoUrl, data.questionIndex, data.videoDuration || 10);
+      startRealVideo(
+        data.videoUrl,
+        data.questionIndex,
+        data.videoDuration || 10,
+        data.nextVideoUrl || null
+      );
     } else {
       QuizSound?.startBackgroundMusic("question");
       startPlaceholderAnimation(data.videoFileName, data.videoDuration || 10);
+      if (data.nextVideoUrl) {
+        warmVideoCache(data.nextVideoUrl);
+      }
     }
   });
 
@@ -697,8 +747,11 @@
     clearInterval(placeholderInterval);
     placeholderInterval = null;
 
-    // Bitmiş sualın <video> elementini yaddaşdan və DOM-dan dərhal təmizlə
+    // Bitmiş sualın <video> elementini yaddaşdan və DOM-dan dərhal təmizlə, növbətini arxa planda hazırla
     cleanupActiveVideo();
+    if (data.nextVideoUrl) {
+      warmVideoCache(data.nextVideoUrl);
+    }
 
     const correctVotes = (data.distribution && data.distribution[data.correctIndex]) || 0;
     QuizSound?.playRevealSound(correctVotes > 0);
