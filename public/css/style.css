@@ -2324,3 +2324,45 @@ body {
   border-top-color: #ffc800;
   animation: spin 0.85s linear infinite;
 }
+
+
+.video-mount-point {
+  width: 100%;
+  height: 100%;
+}
+
+.video-error-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: rgba(48, 8, 22, 0.9);
+  border: 2px solid #ef4444;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  text-align: center;
+  gap: 8px;
+  color: #ffffff;
+}
+
+.video-error-icon {
+  font-size: 2rem;
+}
+
+.video-error-title {
+  font-weight: 900;
+  font-size: 1.05rem;
+  color: #fecaca;
+}
+
+.video-error-path {
+  font-family: monospace;
+  font-size: 0.9rem;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: #fde047;
+  word-break: break-all;
+}

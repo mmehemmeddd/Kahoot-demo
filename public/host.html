@@ -136,25 +136,15 @@
 
       <!-- Video sahəsi (sual aktiv olanda) -->
       <div id="videoStage" class="video-stage">
-        <video
-          id="questionVideo"
-          class="video-player hidden"
-          playsinline
-          webkit-playsinline
-          preload="none"
-        ></video>
-        <video
-          id="nextVideoPreloader"
-          class="hidden"
-          playsinline
-          webkit-playsinline
-          preload="metadata"
-          muted
-          aria-hidden="true"
-        ></video>
+        <div id="videoMountPoint" class="video-mount-point"></div>
         <div id="videoLoadingOverlay" class="video-loading-overlay hidden" aria-live="polite">
           <div class="video-loading-spinner" aria-hidden="true"></div>
           <span id="videoLoadingLabel">Video yüklənir...</span>
+        </div>
+        <div id="videoErrorOverlay" class="video-error-overlay hidden" role="alert">
+          <div class="video-error-icon">⚠️</div>
+          <div id="videoErrorTitle" class="video-error-title">Video yüklənə bilmədi</div>
+          <div id="videoErrorPath" class="video-error-path">/videos/q1.mp4</div>
         </div>
         <button id="unmuteBtn" class="unmute-btn hidden" type="button">
           🔊 Səsi aç

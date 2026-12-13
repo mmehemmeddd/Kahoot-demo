@@ -255,13 +255,13 @@ app.get("/api/qr", async (req, res) => {
 });
 
 function normalizeRelativeVideoPath(rawUrl, fallbackId) {
-  const fallbackFile = `${fallbackId}.mp4`;
+  const fallbackFile = `q${fallbackId}.mp4`;
   if (typeof rawUrl !== "string" || !rawUrl.trim()) {
     return fallbackFile;
   }
   const cleaned = rawUrl.trim().replace(/\\/g, "/").split("?")[0].split("#")[0];
-  const base = path.posix.basename(cleaned);
-  return /^[a-zA-Z0-9._-]+\.(mp4|webm|ogg|mov)$/i.test(base) ? base : fallbackFile;
+  const base = path.posix.basename(cleaned).toLowerCase();
+  return /^[a-z0-9._-]+\.(mp4|webm|ogg|mov)$/.test(base) ? base : fallbackFile;
 }
 
 const DEFAULT_QUESTION_TEXT = "Verilən fraqment hansı film və ya kitabdandır?";

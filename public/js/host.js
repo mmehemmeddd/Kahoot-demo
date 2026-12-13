@@ -24,9 +24,11 @@
   const nextQuestionBtn = document.getElementById("nextQuestionBtn");
 
   const videoStageEl = document.getElementById("videoStage");
-  const questionVideoEl = document.getElementById("questionVideo");
-  const nextVideoPreloaderEl = document.getElementById("nextVideoPreloader");
+  const videoMountPointEl = document.getElementById("videoMountPoint");
   const videoLoadingOverlayEl = document.getElementById("videoLoadingOverlay");
+  const videoErrorOverlayEl = document.getElementById("videoErrorOverlay");
+  const videoErrorTitleEl = document.getElementById("videoErrorTitle");
+  const videoErrorPathEl = document.getElementById("videoErrorPath");
   const unmuteBtn = document.getElementById("unmuteBtn");
   const videoPlaceholderEl = document.getElementById("videoPlaceholder");
   const placeholderTitleEl = document.getElementById("placeholderTitle");
@@ -67,7 +69,7 @@
   let placeholderInterval = null;
   let videoStallTimeout = null;
   let activeVideoLoadToken = 0;
-  let preloadedVideoUrl = "";
+  let activeVideoEl = null;
   let currentQuestionTotalTime = 15;
   let confettiRaf = null;
   const renderedPlayerIds = new Set();
@@ -289,9 +291,28 @@
     videoLoadingOverlayEl.classList.toggle("hidden", !isLoading);
   }
 
+  function showVideoError(videoUrl, reasonText) {
+    setVideoLoading(false);
+    unmuteBtn.classList.add("hidden");
+    if (videoErrorOverlayEl) {
+      videoErrorOverlayEl.classList.remove("hidden");
+    }
+    if (videoErrorTitleEl) {
+      videoErrorTitleEl.textContent = reasonText || "Video yüklənə bilmədi";
+    }
+    if (videoErrorPathEl) {
+      videoErrorPathEl.textContent = `Tapılmayan / açılmayan yol: ${videoUrl}`;
+    }
+  }
+
+  function hideVideoError() {
+    if (videoErrorOverlayEl) {
+      videoErrorOverlayEl.classList.add("hidden");
+    }
+  }
+
   function releaseVideoMemory(videoEl) {
     if (!videoEl) return;
-    // Bütün event listener-ləri təmizlə ki, src silinəndə saxta onerror işə düşməsin
     videoEl.onloadedmetadata = null;
     videoEl.onloadeddata = null;
     videoEl.oncanplay = null;
@@ -315,37 +336,20 @@
     } catch (_) {}
   }
 
-  function clearPreloadedVideo() {
-    preloadedVideoUrl = "";
-    releaseVideoMemory(nextVideoPreloaderEl);
-  }
-
-  function preloadNextVideo(nextUrl) {
-    if (!nextVideoPreloaderEl || typeof nextUrl !== "string" || !nextUrl.trim()) {
-      return;
-    }
-    const cleanUrl = nextUrl.trim();
-    if (preloadedVideoUrl === cleanUrl) {
-      return;
-    }
-    releaseVideoMemory(nextVideoPreloaderEl);
-    preloadedVideoUrl = cleanUrl;
-    nextVideoPreloaderEl.preload = "metadata";
-    nextVideoPreloaderEl.muted = true;
-    nextVideoPreloaderEl.playsInline = true;
-    nextVideoPreloaderEl.src = cleanUrl;
-    try {
-      nextVideoPreloaderEl.load();
-    } catch (_) {}
-  }
-
   function cleanupActiveVideo() {
     activeVideoLoadToken += 1;
     clearTimeout(videoStallTimeout);
     videoStallTimeout = null;
     setVideoLoading(false);
-    releaseVideoMemory(questionVideoEl);
-    questionVideoEl.classList.add("hidden");
+    hideVideoError();
+    if (activeVideoEl) {
+      releaseVideoMemory(activeVideoEl);
+      activeVideoEl.remove();
+      activeVideoEl = null;
+    }
+    if (videoMountPointEl) {
+      videoMountPointEl.innerHTML = "";
+    }
     unmuteBtn.classList.add("hidden");
   }
 
@@ -353,19 +357,14 @@
     clearInterval(placeholderInterval);
     placeholderInterval = null;
     cleanupActiveVideo();
-    clearPreloadedVideo();
     videoPlaceholderEl.classList.add("hidden");
     videoProgressFillEl.style.width = "0%";
   }
 
-  function startPlaceholderAnimation(fileName, durationSec = 10, nextVideoUrl = null) {
+  function startPlaceholderAnimation(fileName, durationSec = 10) {
     clearInterval(placeholderInterval);
     cleanupActiveVideo();
     videoPlaceholderEl.classList.remove("hidden");
-
-    if (nextVideoUrl) {
-      preloadNextVideo(nextVideoUrl);
-    }
 
     placeholderTitleEl.textContent = `🎬 Video Placeholder (${fileName})`;
     const totalMs = durationSec * 1000;
@@ -390,138 +389,122 @@
     }, 150);
   }
 
-  function startRealVideo(videoUrl, fileName, durationSec = 10, nextVideoUrl = null) {
+  function startRealVideo(videoUrl, questionIndex, durationSec = 10) {
     clearInterval(placeholderInterval);
     placeholderInterval = null;
 
-    // Əgər bu video artıq preloader-də idisə, ikili yaddaş saxlamamaq üçün preloader-i boşalt
-    if (preloadedVideoUrl === videoUrl) {
-      clearPreloadedVideo();
-    }
-
-    // Əvvəlki sualın videosunu yaddaşdan tam təmizlə
+    // Köhnə <video> elementini yaddaşdan və DOM-dan tam sil, hər sual üçün yenisini yarat (remount)
     cleanupActiveVideo();
     const loadToken = ++activeVideoLoadToken;
     let retriedOnce = false;
-    let nextPreloadTriggered = false;
+    let playTriggered = false;
 
     videoPlaceholderEl.classList.add("hidden");
-    questionVideoEl.classList.remove("hidden");
     unmuteBtn.classList.add("hidden");
     videoProgressFillEl.style.width = "0%";
     setVideoLoading(true);
 
-    // Yalnız aktiv sual üçün preload="auto" və playsInline
-    questionVideoEl.playsInline = true;
-    questionVideoEl.setAttribute("playsinline", "");
-    questionVideoEl.setAttribute("webkit-playsinline", "");
-    questionVideoEl.preload = "auto";
-    questionVideoEl.muted = Boolean(QuizSound?.muted);
+    const videoEl = document.createElement("video");
+    videoEl.className = "video-player";
+    videoEl.dataset.questionKey = String(questionIndex);
+    videoEl.playsInline = true;
+    videoEl.setAttribute("playsinline", "");
+    videoEl.setAttribute("webkit-playsinline", "");
+    videoEl.preload = "auto";
+    videoEl.muted = Boolean(QuizSound?.muted);
 
-    const triggerNextPreloadOnce = () => {
-      if (!nextPreloadTriggered && nextVideoUrl) {
-        nextPreloadTriggered = true;
-        preloadNextVideo(nextVideoUrl);
-      }
-    };
+    activeVideoEl = videoEl;
+    if (videoMountPointEl) {
+      videoMountPointEl.appendChild(videoEl);
+    }
 
     const attemptPlay = () => {
-      if (loadToken !== activeVideoLoadToken) return;
-      const playPromise = questionVideoEl.play();
+      if (loadToken !== activeVideoLoadToken || activeVideoEl !== videoEl) return;
+      const playPromise = videoEl.play();
       if (playPromise && typeof playPromise.catch === "function") {
         playPromise.catch((err) => {
-          if (loadToken !== activeVideoLoadToken) return;
-          // AbortError sadəcə yüklənmə davam edərkən baş verir — placeholder-ə keçmə, oncanplay gözlə!
-          if (err && err.name === "AbortError") {
-            return;
-          }
-          // Brauzer səsli autoplay-a icazə vermədikdə səssiz davam et və "Səsi aç" düyməsini göstər
-          questionVideoEl.muted = true;
+          if (loadToken !== activeVideoLoadToken || activeVideoEl !== videoEl) return;
+          if (err && err.name === "AbortError") return;
+          // Brauzer səsli autoplay-a icazə vermədikdə səssiz başlat və "Səsi aç" düyməsini göstər
+          videoEl.muted = true;
           if (!QuizSound?.muted) {
             unmuteBtn.classList.remove("hidden");
           }
-          const mutedPlay = questionVideoEl.play();
+          const mutedPlay = videoEl.play();
           if (mutedPlay && typeof mutedPlay.catch === "function") {
             mutedPlay.catch((err2) => {
-              if (loadToken !== activeVideoLoadToken) return;
+              if (loadToken !== activeVideoLoadToken || activeVideoEl !== videoEl) return;
               if (err2 && err2.name === "AbortError") return;
-              startPlaceholderAnimation(fileName, durationSec, nextVideoUrl);
+              showVideoError(videoUrl, "Brauzer videonu oynada bilmədi");
             });
           }
         });
       }
     };
 
-    questionVideoEl.onloadeddata = () => {
-      if (loadToken !== activeVideoLoadToken) return;
-      setVideoLoading(false);
-    };
-
-    questionVideoEl.oncanplay = () => {
-      if (loadToken !== activeVideoLoadToken) return;
+    // Video tam hazır olanda (onCanPlay) avtomatik başlat
+    videoEl.oncanplay = () => {
+      if (loadToken !== activeVideoLoadToken || activeVideoEl !== videoEl) return;
       clearTimeout(videoStallTimeout);
       setVideoLoading(false);
-      if (questionVideoEl.paused) {
+      if (!playTriggered) {
+        playTriggered = true;
         attemptPlay();
       }
     };
 
-    questionVideoEl.onplaying = () => {
-      if (loadToken !== activeVideoLoadToken) return;
+    videoEl.onplaying = () => {
+      if (loadToken !== activeVideoLoadToken || activeVideoEl !== videoEl) return;
       clearTimeout(videoStallTimeout);
       setVideoLoading(false);
-      triggerNextPreloadOnce();
+      hideVideoError();
     };
 
-    questionVideoEl.onwaiting = () => {
-      if (loadToken !== activeVideoLoadToken) return;
+    videoEl.onwaiting = () => {
+      if (loadToken !== activeVideoLoadToken || activeVideoEl !== videoEl) return;
       setVideoLoading(true);
     };
 
-    questionVideoEl.onended = () => {
-      if (loadToken !== activeVideoLoadToken) return;
+    videoEl.onended = () => {
+      if (loadToken !== activeVideoLoadToken || activeVideoEl !== videoEl) return;
       setVideoLoading(false);
       videoProgressFillEl.style.width = "100%";
-      triggerNextPreloadOnce();
     };
 
-    questionVideoEl.ontimeupdate = () => {
-      if (loadToken !== activeVideoLoadToken) return;
+    videoEl.ontimeupdate = () => {
+      if (loadToken !== activeVideoLoadToken || activeVideoEl !== videoEl) return;
       const targetDuration =
-        Number.isFinite(questionVideoEl.duration) && questionVideoEl.duration > 0
-          ? questionVideoEl.duration
+        Number.isFinite(videoEl.duration) && videoEl.duration > 0
+          ? videoEl.duration
           : durationSec;
-      const pct = Math.min(100, (questionVideoEl.currentTime / targetDuration) * 100);
+      const pct = Math.min(100, (videoEl.currentTime / targetDuration) * 100);
       videoProgressFillEl.style.width = `${pct}%`;
     };
 
-    questionVideoEl.onerror = () => {
-      if (loadToken !== activeVideoLoadToken) return;
-      if (!questionVideoEl.getAttribute("src")) return;
+    videoEl.onerror = () => {
+      if (loadToken !== activeVideoLoadToken || activeVideoEl !== videoEl) return;
+      if (!videoEl.getAttribute("src")) return;
 
-      // Şəbəkə qırılmasına qarşı 1 dəfə yenidən cəhd et, alınmasa placeholder göstər
       if (!retriedOnce) {
         retriedOnce = true;
+        playTriggered = false;
         const sep = videoUrl.includes("?") ? "&" : "?";
-        questionVideoEl.src = `${videoUrl}${sep}retry=${Date.now()}`;
-        questionVideoEl.load();
-        attemptPlay();
+        videoEl.src = `${videoUrl}${sep}retry=${Date.now()}`;
+        videoEl.load();
         return;
       }
-      startPlaceholderAnimation(fileName, durationSec, nextVideoUrl);
+      showVideoError(videoUrl, "Video faylı tapılmadı və ya yüklənə bilmədi");
     };
 
-    // Şəbəkə tam donarsa (məsələn 7s ərzində heç bir bayt gəlməzsə) oyun dayanmasın deyə fallback
     videoStallTimeout = setTimeout(() => {
-      if (loadToken !== activeVideoLoadToken) return;
-      if (questionVideoEl.readyState < 2) {
-        startPlaceholderAnimation(fileName, durationSec, nextVideoUrl);
+      if (loadToken !== activeVideoLoadToken || activeVideoEl !== videoEl) return;
+      if (videoEl.readyState < 2) {
+        showVideoError(videoUrl, "Video yüklənməsi vaxt aşımına düşdü");
       }
-    }, 7000);
+    }, 9000);
 
-    questionVideoEl.src = videoUrl;
-    questionVideoEl.load();
-    attemptPlay();
+    videoEl.src = videoUrl;
+    videoEl.load();
   }
 
   function updateTimerDisplay(remaining, total) {
@@ -647,12 +630,6 @@
     renderPlayers(data.players || []);
   });
 
-  socket.on("host:preload-video", (data) => {
-    if (data?.videoUrl) {
-      preloadNextVideo(data.videoUrl);
-    }
-  });
-
   socket.on("game:countdown", (data) => {
     QuizSound?.stopBackgroundMusic();
     QuizSound?.playCountdownTick(data.count);
@@ -697,19 +674,10 @@
 
     if (data.hasVideo) {
       QuizSound?.stopBackgroundMusic();
-      startRealVideo(
-        data.videoUrl,
-        data.videoFileName,
-        data.videoDuration || 10,
-        data.nextVideoUrl || null
-      );
+      startRealVideo(data.videoUrl, data.questionIndex, data.videoDuration || 10);
     } else {
       QuizSound?.startBackgroundMusic("question");
-      startPlaceholderAnimation(
-        data.videoFileName,
-        data.videoDuration || 10,
-        data.nextVideoUrl || null
-      );
+      startPlaceholderAnimation(data.videoFileName, data.videoDuration || 10);
     }
   });
 
@@ -729,13 +697,8 @@
     clearInterval(placeholderInterval);
     placeholderInterval = null;
 
-    // Bitmiş sualın videosunu yaddaşdan dərhal təmizlə, növbəti sualın videosunu arxa planda hazırla
+    // Bitmiş sualın <video> elementini yaddaşdan və DOM-dan dərhal təmizlə
     cleanupActiveVideo();
-    if (data.nextVideoUrl) {
-      preloadNextVideo(data.nextVideoUrl);
-    } else {
-      clearPreloadedVideo();
-    }
 
     const correctVotes = (data.distribution && data.distribution[data.correctIndex]) || 0;
     QuizSound?.playRevealSound(correctVotes > 0);
@@ -903,7 +866,9 @@
     soundToggleBtn.addEventListener("click", () => {
       QuizSound?.unlock();
       const muted = QuizSound?.toggleMute();
-      questionVideoEl.muted = Boolean(muted);
+      if (activeVideoEl) {
+        activeVideoEl.muted = Boolean(muted);
+      }
       updateSoundButtonUI();
       if (!muted && !lobbyView.classList.contains("hidden")) {
         QuizSound?.startBackgroundMusic("lobby");
@@ -912,7 +877,9 @@
   }
 
   unmuteBtn.addEventListener("click", () => {
-    questionVideoEl.muted = false;
+    if (activeVideoEl) {
+      activeVideoEl.muted = false;
+    }
     unmuteBtn.classList.add("hidden");
   });
 
