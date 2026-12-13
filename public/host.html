@@ -140,8 +140,22 @@
           id="questionVideo"
           class="video-player hidden"
           playsinline
-          preload="auto"
+          webkit-playsinline
+          preload="none"
         ></video>
+        <video
+          id="nextVideoPreloader"
+          class="hidden"
+          playsinline
+          webkit-playsinline
+          preload="metadata"
+          muted
+          aria-hidden="true"
+        ></video>
+        <div id="videoLoadingOverlay" class="video-loading-overlay hidden" aria-live="polite">
+          <div class="video-loading-spinner" aria-hidden="true"></div>
+          <span id="videoLoadingLabel">Video yüklənir...</span>
+        </div>
         <button id="unmuteBtn" class="unmute-btn hidden" type="button">
           🔊 Səsi aç
         </button>

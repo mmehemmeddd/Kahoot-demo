@@ -25,6 +25,8 @@
 
   const videoStageEl = document.getElementById("videoStage");
   const questionVideoEl = document.getElementById("questionVideo");
+  const nextVideoPreloaderEl = document.getElementById("nextVideoPreloader");
+  const videoLoadingOverlayEl = document.getElementById("videoLoadingOverlay");
   const unmuteBtn = document.getElementById("unmuteBtn");
   const videoPlaceholderEl = document.getElementById("videoPlaceholder");
   const placeholderTitleEl = document.getElementById("placeholderTitle");
@@ -63,6 +65,9 @@
   let currentJoinUrl = "";
   let toastTimer = null;
   let placeholderInterval = null;
+  let videoStallTimeout = null;
+  let activeVideoLoadToken = 0;
+  let preloadedVideoUrl = "";
   let currentQuestionTotalTime = 15;
   let confettiRaf = null;
   const renderedPlayerIds = new Set();
@@ -279,23 +284,88 @@
     Host3D?.setLobbyPlayers(players);
   }
 
+  function setVideoLoading(isLoading) {
+    if (!videoLoadingOverlayEl) return;
+    videoLoadingOverlayEl.classList.toggle("hidden", !isLoading);
+  }
+
+  function releaseVideoMemory(videoEl) {
+    if (!videoEl) return;
+    // Bütün event listener-ləri təmizlə ki, src silinəndə saxta onerror işə düşməsin
+    videoEl.onloadedmetadata = null;
+    videoEl.onloadeddata = null;
+    videoEl.oncanplay = null;
+    videoEl.onplaying = null;
+    videoEl.onwaiting = null;
+    videoEl.ontimeupdate = null;
+    videoEl.onended = null;
+    videoEl.onerror = null;
+
+    try {
+      videoEl.pause();
+    } catch (_) {}
+
+    videoEl.preload = "none";
+    videoEl.removeAttribute("src");
+    while (videoEl.firstChild) {
+      videoEl.removeChild(videoEl.firstChild);
+    }
+    try {
+      videoEl.load();
+    } catch (_) {}
+  }
+
+  function clearPreloadedVideo() {
+    preloadedVideoUrl = "";
+    releaseVideoMemory(nextVideoPreloaderEl);
+  }
+
+  function preloadNextVideo(nextUrl) {
+    if (!nextVideoPreloaderEl || typeof nextUrl !== "string" || !nextUrl.trim()) {
+      return;
+    }
+    const cleanUrl = nextUrl.trim();
+    if (preloadedVideoUrl === cleanUrl) {
+      return;
+    }
+    releaseVideoMemory(nextVideoPreloaderEl);
+    preloadedVideoUrl = cleanUrl;
+    nextVideoPreloaderEl.preload = "metadata";
+    nextVideoPreloaderEl.muted = true;
+    nextVideoPreloaderEl.playsInline = true;
+    nextVideoPreloaderEl.src = cleanUrl;
+    try {
+      nextVideoPreloaderEl.load();
+    } catch (_) {}
+  }
+
+  function cleanupActiveVideo() {
+    activeVideoLoadToken += 1;
+    clearTimeout(videoStallTimeout);
+    videoStallTimeout = null;
+    setVideoLoading(false);
+    releaseVideoMemory(questionVideoEl);
+    questionVideoEl.classList.add("hidden");
+    unmuteBtn.classList.add("hidden");
+  }
+
   function stopMediaPlayback() {
     clearInterval(placeholderInterval);
     placeholderInterval = null;
-    questionVideoEl.pause();
-    questionVideoEl.removeAttribute("src");
-    questionVideoEl.load();
-    questionVideoEl.classList.add("hidden");
-    unmuteBtn.classList.add("hidden");
+    cleanupActiveVideo();
+    clearPreloadedVideo();
     videoPlaceholderEl.classList.add("hidden");
     videoProgressFillEl.style.width = "0%";
   }
 
-  function startPlaceholderAnimation(fileName, durationSec = 10) {
+  function startPlaceholderAnimation(fileName, durationSec = 10, nextVideoUrl = null) {
     clearInterval(placeholderInterval);
-    questionVideoEl.classList.add("hidden");
-    unmuteBtn.classList.add("hidden");
+    cleanupActiveVideo();
     videoPlaceholderEl.classList.remove("hidden");
+
+    if (nextVideoUrl) {
+      preloadNextVideo(nextVideoUrl);
+    }
 
     placeholderTitleEl.textContent = `🎬 Video Placeholder (${fileName})`;
     const totalMs = durationSec * 1000;
@@ -320,22 +390,103 @@
     }, 150);
   }
 
-  function startRealVideo(videoUrl, fileName, durationSec = 10) {
+  function startRealVideo(videoUrl, fileName, durationSec = 10, nextVideoUrl = null) {
     clearInterval(placeholderInterval);
+    placeholderInterval = null;
+
+    // Əgər bu video artıq preloader-də idisə, ikili yaddaş saxlamamaq üçün preloader-i boşalt
+    if (preloadedVideoUrl === videoUrl) {
+      clearPreloadedVideo();
+    }
+
+    // Əvvəlki sualın videosunu yaddaşdan tam təmizlə
+    cleanupActiveVideo();
+    const loadToken = ++activeVideoLoadToken;
+    let retriedOnce = false;
+    let nextPreloadTriggered = false;
+
     videoPlaceholderEl.classList.add("hidden");
     questionVideoEl.classList.remove("hidden");
     unmuteBtn.classList.add("hidden");
     videoProgressFillEl.style.width = "0%";
+    setVideoLoading(true);
 
-    questionVideoEl.src = videoUrl;
-    questionVideoEl.muted = false;
-    questionVideoEl.currentTime = 0;
+    // Yalnız aktiv sual üçün preload="auto" və playsInline
+    questionVideoEl.playsInline = true;
+    questionVideoEl.setAttribute("playsinline", "");
+    questionVideoEl.setAttribute("webkit-playsinline", "");
+    questionVideoEl.preload = "auto";
+    questionVideoEl.muted = Boolean(QuizSound?.muted);
 
-    questionVideoEl.onerror = () => {
-      startPlaceholderAnimation(fileName, durationSec);
+    const triggerNextPreloadOnce = () => {
+      if (!nextPreloadTriggered && nextVideoUrl) {
+        nextPreloadTriggered = true;
+        preloadNextVideo(nextVideoUrl);
+      }
+    };
+
+    const attemptPlay = () => {
+      if (loadToken !== activeVideoLoadToken) return;
+      const playPromise = questionVideoEl.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch((err) => {
+          if (loadToken !== activeVideoLoadToken) return;
+          // AbortError sadəcə yüklənmə davam edərkən baş verir — placeholder-ə keçmə, oncanplay gözlə!
+          if (err && err.name === "AbortError") {
+            return;
+          }
+          // Brauzer səsli autoplay-a icazə vermədikdə səssiz davam et və "Səsi aç" düyməsini göstər
+          questionVideoEl.muted = true;
+          if (!QuizSound?.muted) {
+            unmuteBtn.classList.remove("hidden");
+          }
+          const mutedPlay = questionVideoEl.play();
+          if (mutedPlay && typeof mutedPlay.catch === "function") {
+            mutedPlay.catch((err2) => {
+              if (loadToken !== activeVideoLoadToken) return;
+              if (err2 && err2.name === "AbortError") return;
+              startPlaceholderAnimation(fileName, durationSec, nextVideoUrl);
+            });
+          }
+        });
+      }
+    };
+
+    questionVideoEl.onloadeddata = () => {
+      if (loadToken !== activeVideoLoadToken) return;
+      setVideoLoading(false);
+    };
+
+    questionVideoEl.oncanplay = () => {
+      if (loadToken !== activeVideoLoadToken) return;
+      clearTimeout(videoStallTimeout);
+      setVideoLoading(false);
+      if (questionVideoEl.paused) {
+        attemptPlay();
+      }
+    };
+
+    questionVideoEl.onplaying = () => {
+      if (loadToken !== activeVideoLoadToken) return;
+      clearTimeout(videoStallTimeout);
+      setVideoLoading(false);
+      triggerNextPreloadOnce();
+    };
+
+    questionVideoEl.onwaiting = () => {
+      if (loadToken !== activeVideoLoadToken) return;
+      setVideoLoading(true);
+    };
+
+    questionVideoEl.onended = () => {
+      if (loadToken !== activeVideoLoadToken) return;
+      setVideoLoading(false);
+      videoProgressFillEl.style.width = "100%";
+      triggerNextPreloadOnce();
     };
 
     questionVideoEl.ontimeupdate = () => {
+      if (loadToken !== activeVideoLoadToken) return;
       const targetDuration =
         Number.isFinite(questionVideoEl.duration) && questionVideoEl.duration > 0
           ? questionVideoEl.duration
@@ -344,13 +495,33 @@
       videoProgressFillEl.style.width = `${pct}%`;
     };
 
-    questionVideoEl.play().catch(() => {
-      questionVideoEl.muted = true;
-      unmuteBtn.classList.remove("hidden");
-      questionVideoEl.play().catch(() => {
-        startPlaceholderAnimation(fileName, durationSec);
-      });
-    });
+    questionVideoEl.onerror = () => {
+      if (loadToken !== activeVideoLoadToken) return;
+      if (!questionVideoEl.getAttribute("src")) return;
+
+      // Şəbəkə qırılmasına qarşı 1 dəfə yenidən cəhd et, alınmasa placeholder göstər
+      if (!retriedOnce) {
+        retriedOnce = true;
+        const sep = videoUrl.includes("?") ? "&" : "?";
+        questionVideoEl.src = `${videoUrl}${sep}retry=${Date.now()}`;
+        questionVideoEl.load();
+        attemptPlay();
+        return;
+      }
+      startPlaceholderAnimation(fileName, durationSec, nextVideoUrl);
+    };
+
+    // Şəbəkə tam donarsa (məsələn 7s ərzində heç bir bayt gəlməzsə) oyun dayanmasın deyə fallback
+    videoStallTimeout = setTimeout(() => {
+      if (loadToken !== activeVideoLoadToken) return;
+      if (questionVideoEl.readyState < 2) {
+        startPlaceholderAnimation(fileName, durationSec, nextVideoUrl);
+      }
+    }, 7000);
+
+    questionVideoEl.src = videoUrl;
+    questionVideoEl.load();
+    attemptPlay();
   }
 
   function updateTimerDisplay(remaining, total) {
@@ -476,6 +647,12 @@
     renderPlayers(data.players || []);
   });
 
+  socket.on("host:preload-video", (data) => {
+    if (data?.videoUrl) {
+      preloadNextVideo(data.videoUrl);
+    }
+  });
+
   socket.on("game:countdown", (data) => {
     QuizSound?.stopBackgroundMusic();
     QuizSound?.playCountdownTick(data.count);
@@ -520,10 +697,19 @@
 
     if (data.hasVideo) {
       QuizSound?.stopBackgroundMusic();
-      startRealVideo(data.videoUrl, data.videoFileName, data.videoDuration || 10);
+      startRealVideo(
+        data.videoUrl,
+        data.videoFileName,
+        data.videoDuration || 10,
+        data.nextVideoUrl || null
+      );
     } else {
       QuizSound?.startBackgroundMusic("question");
-      startPlaceholderAnimation(data.videoFileName, data.videoDuration || 10);
+      startPlaceholderAnimation(
+        data.videoFileName,
+        data.videoDuration || 10,
+        data.nextVideoUrl || null
+      );
     }
   });
 
@@ -542,8 +728,13 @@
     Host3D?.setMode("reveal");
     clearInterval(placeholderInterval);
     placeholderInterval = null;
-    if (!questionVideoEl.paused) {
-      questionVideoEl.pause();
+
+    // Bitmiş sualın videosunu yaddaşdan dərhal təmizlə, növbəti sualın videosunu arxa planda hazırla
+    cleanupActiveVideo();
+    if (data.nextVideoUrl) {
+      preloadNextVideo(data.nextVideoUrl);
+    } else {
+      clearPreloadedVideo();
     }
 
     const correctVotes = (data.distribution && data.distribution[data.correctIndex]) || 0;
