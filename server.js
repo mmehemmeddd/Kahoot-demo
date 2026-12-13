@@ -264,6 +264,8 @@ function normalizeRelativeVideoPath(rawUrl, fallbackId) {
   return /^[a-zA-Z0-9._-]+\.(mp4|webm|ogg|mov)$/i.test(base) ? base : fallbackFile;
 }
 
+const DEFAULT_QUESTION_TEXT = "Verilən fraqment hansı film və ya kitabdandır?";
+
 function loadQuestions() {
   const raw = fs.readFileSync(QUESTIONS_PATH, "utf8");
   const parsed = JSON.parse(raw);
@@ -278,6 +280,7 @@ function loadQuestions() {
     return {
       ...item,
       id,
+      question: DEFAULT_QUESTION_TEXT,
       videoUrl: `/videos/${fileName}`,
     };
   });
